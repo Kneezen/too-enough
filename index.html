@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Too &amp; Enough – Grade 6 Grammar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --too:#ff6b4a; --too-soft:#ffe3dc;
+    --enough:#22b07d; --enough-soft:#d8f6ea;
+    --blue:#3b82f6; --blue-soft:#dbeafe;
+    --yellow:#ffc93c; --yellow-soft:#fff4d1;
+    --purple:#8b5cf6; --purple-soft:#ede9fe;
+    --ink:#1f2544; --muted:#5b6385; --bg:#f4f1ff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;background:#1f2544;font-family:'Nunito',system-ui,sans-serif;color:var(--ink)}
+  #viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+  #stage{width:1280px;height:720px;position:relative;transform-origin:center center;border-radius:18px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+  .slide{position:absolute;inset:0;padding:56px 72px 70px;background:var(--bg);display:none;flex-direction:column;overflow:hidden}
+  .slide.active{display:flex;animation:pop .45s ease}
+  @keyframes pop{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  .slide::before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;background:var(--yellow-soft);right:-140px;top:-160px;z-index:0}
+  .slide::after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;background:var(--blue-soft);left:-110px;bottom:-130px;z-index:0}
+  .slide > *{position:relative;z-index:1}
+  h1,h2,h3{font-family:'Fredoka',sans-serif;font-weight:700;line-height:1.1}
+  h2{font-size:52px;margin-bottom:22px}
+  h3{font-size:30px}
+  p,li{font-size:26px;line-height:1.45}
+  .too{color:var(--too);font-weight:800}
+  .enough{color:var(--enough);font-weight:800}
+  .tag{display:inline-block;align-self:flex-start;font-family:'Fredoka';font-size:18px;font-weight:600;padding:6px 16px;border-radius:99px;background:var(--purple);color:#fff;margin-bottom:14px;letter-spacing:.5px}
+  .tr{font-size:19px;color:var(--muted);font-style:italic}
+  .row{display:flex;gap:28px}
+  .card{background:#fff;border-radius:22px;padding:24px 28px;box-shadow:0 6px 0 rgba(31,37,68,.08)}
+  .formula{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:10px 0 18px}
+  .chip{font-family:'Fredoka';font-size:30px;font-weight:600;padding:10px 22px;border-radius:16px;background:#fff;border:3px solid var(--ink)}
+  .chip.t{background:var(--too);color:#fff;border-color:var(--too)}
+  .chip.e{background:var(--enough);color:#fff;border-color:var(--enough)}
+  .chip.a{background:var(--yellow);border-color:var(--yellow)}
+  .chip.v{background:var(--blue-soft);border-color:var(--blue)}
+  .plus{font-size:30px;font-weight:800;color:var(--muted)}
+  .ex{display:flex;align-items:center;gap:18px;background:#fff;border-radius:18px;padding:14px 22px;margin-bottom:12px;font-size:26px}
+  .ex .em{font-size:36px;min-width:64px;text-align:center;white-space:nowrap;flex-shrink:0;line-height:1}
+  .reveal{cursor:pointer;background:var(--ink);color:var(--ink);border-radius:10px;padding:0 10px;transition:.25s;user-select:none}
+  .reveal.shown{background:transparent;color:inherit;padding:0}
+  .reveal:not(.shown),.reveal:not(.shown) *{color:transparent!important}
+  .reveal:not(.shown){background:var(--ink)!important}
+  .hint{font-size:17px;color:var(--muted);margin-top:auto}
+  /* nav */
+  #bar{position:absolute;left:0;bottom:0;height:8px;background:linear-gradient(90deg,var(--too),var(--yellow),var(--enough));z-index:20;transition:width .4s}
+  #controls{position:fixed;bottom:16px;right:20px;display:flex;gap:8px;z-index:50}
+  #controls button{font-family:'Fredoka';font-size:18px;border:0;border-radius:12px;padding:10px 16px;background:#fff;color:var(--ink);cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+  #controls button:hover{background:var(--yellow)}
+  #counter{position:absolute;right:26px;bottom:20px;font-family:'Fredoka';font-size:18px;color:var(--muted);z-index:20}
+  #notes{position:fixed;left:20px;bottom:16px;max-width:520px;background:#fffbe8;border:3px solid var(--yellow);border-radius:14px;padding:14px 18px;font-size:16px;line-height:1.45;z-index:60;display:none;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+  #notes b{font-family:'Fredoka'}
+  /* title */
+  .title-wrap{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+  .big{font-size:120px;font-family:'Fredoka';font-weight:700;line-height:1}
+  .mascot{position:absolute;right:90px;top:150px;font-size:210px;animation:bob 2.4s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(-16px) rotate(-4deg)}}
+  /* quiz */
+  .q{display:flex;align-items:center;gap:14px;background:#fff;border-radius:14px;padding:7px 18px;margin-bottom:7px;font-size:22px}
+  .q .n{font-family:'Fredoka';background:var(--purple);color:#fff;border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+  .q .s{flex:1}
+  .opt{font-family:'Fredoka';font-size:19px;border:3px solid var(--ink);background:#fff;border-radius:12px;padding:5px 14px;cursor:pointer}
+  .opt.right{background:var(--enough);border-color:var(--enough);color:#fff}
+  .opt.wrong{background:var(--too);border-color:var(--too);color:#fff;animation:shake .35s}
+  @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .blank{display:inline-block;min-width:110px;border-bottom:3px dashed var(--muted);text-align:center;font-weight:800}
+  #score{font-family:'Fredoka';font-size:24px;background:var(--yellow);padding:6px 16px;border-radius:12px;position:absolute;right:72px;top:62px}
+  table{border-collapse:separate;border-spacing:0 10px;width:100%}
+  td{font-size:25px;padding:12px 18px;background:#fff}
+  td:first-child{border-radius:14px 0 0 14px}
+  td:last-child{border-radius:0 14px 14px 0}
+  .mid{font-size:30px;text-align:center;width:60px;color:var(--purple);font-weight:800}
+  .bad{text-decoration:line-through;color:var(--too)}
+  .good{color:var(--enough);font-weight:800}
+  .pic{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .pic .card{text-align:center;padding:18px}
+  .pic .emo{font-size:62px;line-height:1.1}
+  .pic .key{font-size:18px;color:var(--muted);margin:6px 0}
+  .pic .ans{font-size:21px}
+  .spin{font-family:'Fredoka';font-size:40px;font-weight:600;background:#fff;border:4px dashed var(--purple);border-radius:24px;padding:30px;text-align:center;min-height:130px;display:flex;align-items:center;justify-content:center}
+  .btn{font-family:'Fredoka';font-size:24px;border:0;background:var(--purple);color:#fff;border-radius:16px;padding:14px 28px;cursor:pointer;box-shadow:0 5px 0 #5b36c4}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #5b36c4}
+  .btn.alt{background:var(--enough);box-shadow:0 5px 0 #157a55}
+  .scale{display:flex;align-items:stretch;gap:0;margin:16px 0 22px;border-radius:20px;overflow:hidden}
+  .scale div{flex:1;padding:18px;text-align:center;font-family:'Fredoka';font-size:24px;color:#fff}
+  @media print{#controls,#notes{display:none!important}}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+
+<!-- 1 TITLE -->
+<section class="slide" data-notes="Introduce the topic. Ask: 'Look at the title. Do you know these two words?' Turkish hint: too ≈ 'fazla/aşırı', enough ≈ 'yeterince/yeterli'.">
+  <div class="title-wrap">
+    <span class="tag">GRADE 6 · UNIT 3 · CHORES · GRAMMAR</span>
+    <div class="big"><span class="too">Too</span> &amp; <span class="enough">Enough</span></div>
+    <p style="font-size:32px;margin-top:22px;max-width:700px">When is something <b class="too">a problem</b>… and when is it <b class="enough">just OK</b>? 🤔</p>
+  </div>
+  <div class="mascot">🦒</div>
+</section>
+
+<!-- 2 WARM-UP -->
+<section class="slide" data-notes="Warm-up. Read each question, let students answer 'No!' and ask 'Why not?'. Click the black box to show the answer. Don't explain the rule yet – just let them hear it.">
+  <span class="tag">WARM-UP</span>
+  <h2>Can they do it? 🤔 Why not?</h2>
+  <div class="ex"><span class="em">👶🚗</span><span>Can a baby drive a car? &nbsp;→ <span class="reveal">No! The baby is <span class="too">too young</span>.</span></span></div>
+  <div class="ex"><span class="em">🐭🐘</span><span>Can a mouse carry an elephant? &nbsp;→ <span class="reveal">No! The mouse isn't <span class="enough">strong enough</span>.</span></span></div>
+  <div class="ex"><span class="em">☕🔥</span><span>Can you drink boiling tea? &nbsp;→ <span class="reveal">No! It's <span class="too">too hot</span>.</span></span></div>
+  <div class="ex"><span class="em">🦒🌳</span><span>Can a giraffe eat leaves from a tall tree? &nbsp;→ <span class="reveal">Yes! It's <span class="enough">tall enough</span>.</span></span></div>
+  <p class="hint">👆 Click the black boxes to see the answers.</p>
+</section>
+
+<!-- 3 STORY -->
+<section class="slide" data-notes="Present the context. Mime being short and trying to reach a high shelf. Ask: 'What's Leo's problem?' Elicit 'He is short.' Then show both sentences – they mean the same thing.">
+  <span class="tag">MEET LEO</span>
+  <h2>Leo's big problem 🍪</h2>
+  <div class="row" style="align-items:center;flex:1">
+    <svg viewBox="0 0 360 470" width="360" height="470" style="flex-shrink:0;border-radius:22px;background:#fff;box-shadow:0 6px 0 rgba(31,37,68,.08)" aria-label="A short boy stands on tiptoe and tries to reach a cookie jar on a high shelf">
+  <defs><pattern id="brick" width="60" height="30" patternUnits="userSpaceOnUse"><rect width="60" height="30" fill="#fbf6ee"/><path d="M0 29.5H60M30 0V15M0 15H60M0 15V30M60 15V30" stroke="#ece2d3" stroke-width="2" fill="none"/></pattern></defs>
+  <rect width="360" height="470" fill="url(#brick)"/>
+  <!-- shelf -->
+  <rect x="150" y="112" width="210" height="14" rx="3" fill="#c98d5a"/><rect x="150" y="126" width="210" height="5" fill="#a86f40"/>
+  <!-- jar -->
+  <rect x="226" y="32" width="70" height="14" rx="5" fill="#e0a33a"/>
+  <rect x="220" y="44" width="82" height="68" rx="14" fill="#e3f3ff" stroke="#9cc4dd" stroke-width="3"/>
+  <g fill="#c98a4b" stroke="#a86b33" stroke-width="2"><circle cx="243" cy="92" r="14"/><circle cx="270" cy="95" r="14"/><circle cx="257" cy="70" r="14"/><circle cx="283" cy="72" r="12"/></g>
+  <g fill="#5a3418"><circle cx="239" cy="89" r="2.5"/><circle cx="247" cy="96" r="2.5"/><circle cx="268" cy="92" r="2.5"/><circle cx="274" cy="99" r="2.5"/><circle cx="254" cy="67" r="2.5"/><circle cx="261" cy="74" r="2.5"/><circle cx="281" cy="70" r="2.5"/></g>
+  <!-- floor -->
+  <rect y="425" width="360" height="45" fill="#a0663a"/><path d="M0 425H360" stroke="#7d4c27" stroke-width="3"/>
+  <!-- gap marker -->
+  <path d="M196 131H330M196 196H330" stroke="#ff6b4a" stroke-width="2.5" stroke-dasharray="7 6"/>
+  <path d="M318 138V189M318 138l-7 10M318 138l7 10M318 189l-7-10M318 189l7-10" stroke="#ff6b4a" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <text x="268" y="230" font-family="Fredoka,sans-serif" font-size="22" font-weight="700" fill="#ff6b4a" text-anchor="middle">too short!</text>
+  <!-- boy: legs on tiptoe -->
+  <path d="M124 335 L122 412 M150 335 L154 412" stroke="#f2c39b" stroke-width="18" stroke-linecap="round"/>
+  <ellipse cx="117" cy="418" rx="13" ry="7" fill="#f2c39b"/><ellipse cx="160" cy="418" rx="13" ry="7" fill="#f2c39b"/>
+  <!-- shorts -->
+  <path d="M106 290 H170 L174 345 H142 L138 318 L134 345 H102 Z" fill="#9ca3af"/>
+  <!-- other arm down -->
+  <path d="M112 236 Q92 270 98 300" stroke="#f2c39b" stroke-width="16" fill="none" stroke-linecap="round"/>
+  <!-- shirt -->
+  <path d="M110 222 Q138 210 166 222 L172 298 H104 Z" fill="#ffffff" stroke="#d7dbe6" stroke-width="3"/>
+  <path d="M100 232 L112 222 L118 250 Z M176 232 L164 222 L160 250 Z" fill="#ffffff" stroke="#d7dbe6" stroke-width="3"/>
+  <!-- raised arm -->
+  <path d="M162 232 Q182 215 198 200" stroke="#f2c39b" stroke-width="16" fill="none" stroke-linecap="round"/>
+  <circle cx="200" cy="196" r="11" fill="#f2c39b"/>
+  <!-- head -->
+  <circle cx="138" cy="180" r="34" fill="#f2c39b"/>
+  <path d="M104 178 Q102 138 140 140 Q176 142 172 172 Q160 156 140 160 Q120 158 110 190 Z" fill="#8a5a2b"/>
+  <circle cx="150" cy="178" r="4" fill="#1f2544"/><circle cx="165" cy="176" r="4" fill="#1f2544"/>
+  <path d="M146 168 l8 -4 M161 165 l8 -2" stroke="#1f2544" stroke-width="2.5" stroke-linecap="round"/>
+  <ellipse cx="159" cy="196" rx="5" ry="6" fill="#b8564a"/>
+  <!-- effort lines -->
+  <path d="M214 178 l10 -6 M216 194 l12 0 M212 210 l10 6" stroke="#ffc93c" stroke-width="3.5" stroke-linecap="round"/>
+</svg>
+    <div style="flex:1">
+      <p style="margin-bottom:18px">Leo wants the cookies. They are on the top shelf. But Leo is short. 😢</p>
+      <div class="card" style="border-left:10px solid var(--too);margin-bottom:16px"><p>Leo is <span class="too">too short</span> to reach the cookies.</p></div>
+      <div class="card" style="border-left:10px solid var(--enough)"><p>Leo isn't <span class="enough">tall enough</span> to reach the cookies.</p></div>
+      <p class="tr" style="margin-top:14px">💡 Two sentences – the same meaning!</p>
+    </div>
+  </div>
+</section>
+
+<!-- 4 SCALE -->
+<section class="slide" data-notes="Concept check with the thermometer. Point: TOO = more than we want → a problem. ENOUGH = we have what we need → OK. NOT ENOUGH = less than we need → a problem.">
+  <span class="tag">THE BIG IDEA</span>
+  <h2>How hot is the soup? 🍲</h2>
+  <div class="scale">
+    <div style="background:#60a5fa">🥶 cold<br><small>It isn't hot enough.</small></div>
+    <div style="background:var(--enough)">😋 perfect<br><small>It's hot enough.</small></div>
+    <div style="background:var(--too)">🥵 boiling<br><small>It's too hot!</small></div>
+  </div>
+  <div class="row">
+    <div class="card" style="flex:1;border-top:8px solid var(--too)"><h3 class="too">TOO</h3><p>= more than we want<br>→ ❌ a problem</p><p class="tr">“fazla” – yapamıyoruz</p></div>
+    <div class="card" style="flex:1;border-top:8px solid var(--enough)"><h3 class="enough">ENOUGH</h3><p>= what we need<br>→ ✅ OK!</p><p class="tr">“yeterince” – yapabiliyoruz</p></div>
+    <div class="card" style="flex:1;border-top:8px solid #60a5fa"><h3 style="color:#3b82f6">NOT ENOUGH</h3><p>= less than we need<br>→ ❌ a problem</p><p class="tr">“yeterince ... değil”</p></div>
+  </div>
+</section>
+
+<!-- 5 TOO -->
+<section class="slide" data-notes="Highlight the form: TOO comes BEFORE the adjective. Model each sentence with exaggerated intonation. Drill chorally.">
+  <span class="tag">RULE 1</span>
+  <h2><span class="too">TOO</span> = a problem 😟</h2>
+  <div class="formula"><span class="chip t">too</span><span class="plus">+</span><span class="chip a">adjective</span><span class="plus">+</span><span class="chip v">(to + verb)</span></div>
+  <div class="ex"><span class="em">🎒</span><span>The bag is <span class="too">too heavy</span> to carry.</span></div>
+  <div class="ex"><span class="em">👟</span><span>These shoes are <span class="too">too small</span> for me.</span></div>
+  <div class="ex"><span class="em">😴</span><span>I'm <span class="too">too tired</span> to play football.</span></div>
+  <div class="ex"><span class="em">🧒🎢</span><span>He is <span class="too">too short</span> to ride the roller coaster.</span></div>
+</section>
+
+<!-- 6 ENOUGH -->
+<section class="slide" data-notes="KEY POINT: ENOUGH comes AFTER the adjective. Say: 'tall enough – NOT enough tall'. Clap the order: adjective (clap) enough (clap).">
+  <span class="tag">RULE 2</span>
+  <h2><span class="enough">ENOUGH</span> = OK! ✅</h2>
+  <div class="formula"><span class="chip a">adjective</span><span class="plus">+</span><span class="chip e">enough</span><span class="plus">+</span><span class="chip v">(to + verb)</span></div>
+  <div class="ex"><span class="em">🚲</span><span>My sister is <span class="enough">old enough</span> to ride a bike.</span></div>
+  <div class="ex"><span class="em">🏊</span><span>The water is <span class="enough">warm enough</span> to swim.</span></div>
+  <div class="ex"><span class="em">🏀</span><span>Tom is <span class="enough">tall enough</span> to play basketball.</span></div>
+  <div class="ex"><span class="em">🏃</span><span>You are <span class="enough">fast enough</span> to win the race!</span></div>
+  <p class="hint" style="font-size:20px">⚠️ <b>enough</b> comes <b>AFTER</b> the adjective: tall <b>enough</b> ✅ &nbsp; <span class="bad">enough tall</span> ❌</p>
+</section>
+
+<!-- 7 NOT ENOUGH -->
+<section class="slide" data-notes="Negative form uses be + not. Practise: am not / isn't / aren't. Point out that 'not enough' is also a problem, like 'too'.">
+  <span class="tag">RULE 3</span>
+  <h2><span style="color:#3b82f6">NOT</span> … <span class="enough">ENOUGH</span> = a problem 😟</h2>
+  <div class="formula"><span class="chip">am not / isn't / aren't</span><span class="plus">+</span><span class="chip a">adjective</span><span class="plus">+</span><span class="chip e">enough</span><span class="plus">+</span><span class="chip v">(to + verb)</span></div>
+  <div class="ex"><span class="em">🙋</span><span>I'm not <span class="enough">old enough</span> to drive a car.</span></div>
+  <div class="ex"><span class="em">🧥</span><span>This coat isn't <span class="enough">warm enough</span> for winter.</span></div>
+  <div class="ex"><span class="em">📦</span><span>The boxes aren't <span class="enough">big enough</span> for all the toys.</span></div>
+  <div class="ex"><span class="em">❓</span><span>Are you <span class="enough">strong enough</span> to lift this? <span class="tr">(question)</span></span></div>
+</section>
+
+<!-- 8 TWO WAYS -->
+<section class="slide" data-notes="Opposite pairs. Read the left side, students guess the right side, then click. Tip: use the OPPOSITE adjective with 'not … enough'.">
+  <span class="tag">TWO WAYS – ONE MEANING</span>
+  <h2>Use the <u>opposite</u> word! 🔄</h2>
+  <table>
+    <tr><td>I'm <span class="too">too young</span> to vote.</td><td class="mid">=</td><td><span class="reveal">I'm not <span class="enough">old enough</span> to vote.</span></td></tr>
+    <tr><td>The car is <span class="too">too slow</span>.</td><td class="mid">=</td><td><span class="reveal">The car isn't <span class="enough">fast enough</span>.</span></td></tr>
+    <tr><td>The room is <span class="too">too small</span>.</td><td class="mid">=</td><td><span class="reveal">The room isn't <span class="enough">big enough</span>.</span></td></tr>
+    <tr><td>The tea is <span class="too">too cold</span>.</td><td class="mid">=</td><td><span class="reveal">The tea isn't <span class="enough">hot enough</span>.</span></td></tr>
+    <tr><td>He is <span class="too">too weak</span> to lift it.</td><td class="mid">=</td><td><span class="reveal">He isn't <span class="enough">strong enough</span> to lift it.</span></td></tr>
+  </table>
+  <p class="hint">young ↔ old · slow ↔ fast · small ↔ big · cold ↔ hot · weak ↔ strong · short ↔ tall · heavy ↔ light</p>
+</section>
+
+<!-- 10 BONUS: enough + noun -->
+<section class="slide" data-notes="Optional bonus for stronger classes. With NOUNS, enough comes BEFORE the noun.">
+  <span class="tag">BONUS ⭐</span>
+  <h2><span class="enough">Enough</span> with nouns</h2>
+  <div class="row">
+    <div class="card" style="flex:1">
+      <h3 style="margin-bottom:10px">adjective + <span class="enough">enough</span></h3>
+      <p>tall <span class="enough">enough</span></p><p>old <span class="enough">enough</span></p><p>fast <span class="enough">enough</span></p>
+    </div>
+    <div class="card" style="flex:1">
+      <h3 style="margin-bottom:10px"><span class="enough">enough</span> + noun</h3>
+      <p><span class="enough">enough</span> money 💰</p><p><span class="enough">enough</span> time ⏰</p><p><span class="enough">enough</span> chairs 🪑</p>
+    </div>
+  </div>
+  <div class="ex" style="margin-top:20px"><span class="em">💸</span><span>I don't have <span class="enough">enough money</span> to buy a new phone.</span></div>
+  <div class="ex"><span class="em">⏰</span><span>We don't have <span class="enough">enough time</span>. Hurry up!</span></div>
+</section>
+
+<!-- 11 MISTAKES -->
+<section class="slide" data-notes="Error correction. Students find the mistake first, then click to show the correct sentence.">
+  <span class="tag">MISTAKE HUNTERS 🔍</span>
+  <h2>Find the mistake!</h2>
+  <div class="ex"><span class="em">❌</span><span style="flex:1">She is <b>enough tall</b> to reach it.</span><span class="reveal good">She is tall enough to reach it.</span></div>
+  <div class="ex"><span class="em">❌</span><span style="flex:1">This box is <b>too much heavy</b>.</span><span class="reveal good">This box is too heavy.</span></div>
+  <div class="ex"><span class="em">❌</span><span style="flex:1">I'm <b>not enough old</b> to drive.</span><span class="reveal good">I'm not old enough to drive.</span></div>
+  <div class="ex"><span class="em">❌</span><span style="flex:1">The water is too cold <b>for swim</b>.</span><span class="reveal good">The water is too cold to swim.</span></div>
+</section>
+
+<!-- 12 QUIZ -->
+<section class="slide" id="quizSlide" data-notes="Whole-class quiz. Students shout 'TOO!' or 'ENOUGH!' (or show cards: red = too, green = enough). Then click the answer. Score shows at the top.">
+  <span class="tag">PRACTICE 1</span>
+  <h2 style="font-size:44px;margin-bottom:14px">Too or enough? 🎯</h2>
+  <div id="score">⭐ 0 / 8</div>
+  <div id="quiz"></div>
+</section>
+
+<!-- 13 REWRITE -->
+<section class="slide" data-notes="Transformation. Pairs say the new sentence to each other, then check. Remind them: use the opposite adjective.">
+  <span class="tag">PRACTICE 2</span>
+  <h2>Say it another way! 🔄</h2>
+  <div class="ex"><span class="em">🎒</span><span style="flex:1">The bag is too heavy.</span><span class="reveal">The bag isn't light enough.</span></div>
+  <div class="ex"><span class="em">🚗</span><span style="flex:1">I'm too young to drive.</span><span class="reveal">I'm not old enough to drive.</span></div>
+  <div class="ex"><span class="em">🌑</span><span style="flex:1">The room is too dark to read.</span><span class="reveal">The room isn't light enough to read.</span></div>
+  <div class="ex"><span class="em">🐢</span><span style="flex:1">He is too slow to win.</span><span class="reveal">He isn't fast enough to win.</span></div>
+  <div class="ex"><span class="em">📦</span><span style="flex:1">The box is too small for my toys.</span><span class="reveal">The box isn't big enough for my toys.</span></div>
+</section>
+
+<!-- 14 PICTURE TALK -->
+<section class="slide" data-notes="Picture talk. Students make sentences with the key words (more than one answer is possible!). Click a card to show a sample answer.">
+  <span class="tag">PRACTICE 3</span>
+  <h2 style="font-size:44px;margin-bottom:16px">Picture talk 🖼️ Make a sentence!</h2>
+  <div class="pic">
+    <div class="card"><div class="emo">🦒🚪</div><div class="key">giraffe · tall · door</div><div class="ans reveal">The giraffe is too tall for the door.</div></div>
+    <div class="card"><div class="emo">🐢🏁</div><div class="key">turtle · fast · win</div><div class="ans reveal">The turtle isn't fast enough to win.</div></div>
+    <div class="card"><div class="emo">👶🚲</div><div class="key">baby · young · ride a bike</div><div class="ans reveal">The baby is too young to ride a bike.</div></div>
+    <div class="card"><div class="emo">🌊🥶</div><div class="key">sea · warm · swim</div><div class="ans reveal">The sea isn't warm enough to swim.</div></div>
+    <div class="card"><div class="emo">🏋️💪</div><div class="key">she · strong · lift</div><div class="ans reveal">She is strong enough to lift it.</div></div>
+    <div class="card"><div class="emo">👖📏</div><div class="key">jeans · short</div><div class="ans reveal">These jeans are too short for me.</div></div>
+  </div>
+</section>
+
+<!-- BOOK: CHORES -->
+<section class="slide" data-notes="Back to the book (Student's Book p.45, Ex. 4–5). Students open the book and look at the picture. Point at each person: 'What is Oliver doing? Can he do it? Why / why not?' Students make a sentence with too/enough, then click to check.">
+  <span class="tag">BACK TO THE BOOK 📖 PAGE 45</span>
+  <h2 style="font-size:44px;margin-bottom:16px">Chores at home! 🏠 Can they do it?</h2>
+  <div class="pic">
+    <div class="card"><div class="emo">🧺👕</div><div class="key"><b>Oliver</b> · hang out the clothes · tall</div><div class="ans reveal">Oliver is tall enough to hang out the clothes. ✅</div></div>
+    <div class="card"><div class="emo">🪶🗄️</div><div class="key"><b>Harry</b> · dust the cupboard · tall</div><div class="ans reveal">Harry isn't tall enough to dust the top of the cupboard.</div></div>
+    <div class="card"><div class="emo">🧹🔌</div><div class="key"><b>Emma</b> · vacuum cleaner · heavy</div><div class="ans reveal">The vacuum cleaner is too heavy for Emma.</div></div>
+    <div class="card"><div class="emo">🍽️🫧</div><div class="key"><b>Katy</b> · dishwasher · small</div><div class="ans reveal">The dishwasher is too small for all the plates.</div></div>
+    <div class="card"><div class="emo">🌱🔧</div><div class="key"><b>Helen</b> · lawnmower · old · fix</div><div class="ans reveal">The lawnmower is too old to fix.</div></div>
+    <div class="card"><div class="emo">🧽🪣</div><div class="key"><b>David</b> · sponge · clean</div><div class="ans reveal">The sponge isn't clean enough to use.</div></div>
+  </div>
+</section>
+
+<!-- 15 ABOUT YOU -->
+<section class="slide" data-notes="Personalisation (from the textbook box). Give 1 minute thinking time, then pair work, then ask 3–4 students.">
+  <span class="tag">SPEAKING 🗣️</span>
+  <h2>What about YOU?</h2>
+  <div class="row">
+    <div class="card" style="flex:1;border-top:8px solid var(--too)">
+      <h3 class="too" style="margin-bottom:12px">Say 2 things you are too young / not old enough to do.</h3>
+      <p>🗳️ I am <span class="too">too young</span> to vote.</p>
+      <p>🚗 I am not <span class="enough">old enough</span> to drive.</p>
+    </div>
+    <div class="card" style="flex:1;border-top:8px solid var(--enough)">
+      <h3 class="enough" style="margin-bottom:12px">Say 2 things you are old enough to do.</h3>
+      <p>🍳 I am <span class="enough">old enough</span> to make breakfast.</p>
+      <p>🚌 I am <span class="enough">old enough</span> to go to school alone.</p>
+    </div>
+  </div>
+  <p class="hint" style="font-size:22px">Ideas: watch a horror film · have a phone · stay up late · walk the dog · cook dinner · travel alone</p>
+</section>
+
+<!-- 16 EXCUSE GAME -->
+<section class="slide" data-notes="Excuse Game (links to Ex. 6). Click SPIN for a chore. A student gives a funny excuse with too/enough. The class votes for the most interesting excuse. 'Show ideas' gives examples.">
+  <span class="tag">GAME 🎮</span>
+  <h2>The Excuse Machine 🤖</h2>
+  <div class="spin" id="spinBox">Click SPIN! 🎲</div>
+  <div style="display:flex;gap:16px;margin:22px 0;justify-content:center">
+    <button class="btn" onclick="spin()">🎲 SPIN</button>
+    <button class="btn alt" onclick="showIdea()">💡 Show an idea</button>
+  </div>
+  <div class="card" id="ideaBox" style="text-align:center;min-height:70px"><p class="tr" style="font-size:22px">Make an excuse with <b class="too">too</b> or <b class="enough">enough</b>. The most interesting excuse wins! 🏆</p></div>
+</section>
+
+<!-- 17 SUMMARY -->
+<section class="slide" data-notes="Summary. Students copy the 3 formulas into their notebooks. Exit ticket: each student says one sentence with 'too' and one with 'enough' before leaving.">
+  <span class="tag">REMEMBER! 🧠</span>
+  <h2>Too &amp; Enough – summary</h2>
+  <div class="formula"><span class="chip t">too</span><span class="plus">+</span><span class="chip a">adjective</span><span class="plus">+</span><span class="chip v">(to + verb)</span><span style="font-size:24px;margin-left:10px">→ It's too hot to drink. ❌</span></div>
+  <div class="formula"><span class="chip a">adjective</span><span class="plus">+</span><span class="chip e">enough</span><span class="plus">+</span><span class="chip v">(to + verb)</span><span style="font-size:24px;margin-left:10px">→ She's old enough to drive. ✅</span></div>
+  <div class="formula"><span class="chip">not</span><span class="plus">+</span><span class="chip a">adjective</span><span class="plus">+</span><span class="chip e">enough</span><span style="font-size:24px;margin-left:10px">→ I'm not tall enough. ❌</span></div>
+  <div class="card" style="margin-top:14px;background:var(--purple-soft)"><p>🎟️ <b>Exit ticket:</b> Tell me one sentence with <span class="too">too</span> and one sentence with <span class="enough">enough</span>!</p></div>
+</section>
+
+<div id="bar"></div>
+<div id="counter"></div>
+</div></div>
+
+<div id="notes"></div>
+<div id="controls">
+  <button onclick="go(-1)" title="Previous (←)">◀</button>
+  <button onclick="go(1)" title="Next (→)">▶</button>
+  <button onclick="toggleNotes()" title="Teacher notes (N)">📝 Notes</button>
+  <button onclick="fs()" title="Fullscreen (F)">⛶</button>
+</div>
+
+<script>
+const slides=[...document.querySelectorAll('.slide')];
+let cur=0;
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/720)*0.97;document.getElementById('stage').style.transform='scale('+s+')';}
+addEventListener('resize',fit);fit();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{try{fitSlide(slides[cur])}catch(e){}});
+function fitSlide(sl){
+  const kids=[...sl.children].filter(k=>getComputedStyle(k).position!=='absolute');
+  kids.forEach(k=>k.style.zoom='');
+  const measure=()=>{const r=sl.getBoundingClientRect();const sc=r.height/sl.clientHeight||1;
+    return (Math.max(...kids.map(k=>k.getBoundingClientRect().bottom))-r.top)/sc;};
+  const limit=sl.clientHeight-30;
+  let z=1;
+  while(measure()>limit&&z>0.6){z-=0.04;kids.forEach(k=>k.style.zoom=z);}
+}
+function show(i){
+  cur=Math.max(0,Math.min(slides.length-1,i));
+  slides.forEach((s,k)=>s.classList.toggle('active',k===cur));
+  fitSlide(slides[cur]);
+  document.getElementById('bar').style.width=((cur+1)/slides.length*100)+'%';
+  document.getElementById('counter').textContent=(cur+1)+' / '+slides.length;
+  document.getElementById('notes').innerHTML='<b>📝 Teacher notes:</b><br>'+(slides[cur].dataset.notes||'');
+  try{history.replaceState(null,'','#'+(cur+1))}catch(e){}
+}
+function go(d){show(cur+d)}
+function toggleNotes(){const n=document.getElementById('notes');n.style.display=n.style.display==='block'?'none':'block'}
+function toast(m){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.style.cssText='position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#fff;color:#1f2544;font:600 17px Fredoka,sans-serif;padding:12px 20px;border-radius:12px;z-index:99;box-shadow:0 8px 30px rgba(0,0,0,.35);max-width:90vw;text-align:center';document.body.appendChild(t)}t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',4500)}
+function fs(){
+  const d=document,el=d.documentElement;
+  const inFs=d.fullscreenElement||d.webkitFullscreenElement;
+  if(inFs){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return}
+  const req=el.requestFullscreen||el.webkitRequestFullscreen;
+  const fail=()=>toast('Full screen is blocked in this window. Open the page in its own browser tab, or press F11.');
+  if(!req||d.fullscreenEnabled===false){fail();return}
+  try{const p=req.call(el);if(p&&p.catch)p.catch(fail)}catch(e){fail()}
+}
+addEventListener('keydown',e=>{
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(1)}
+  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(-1)}
+  else if(e.key==='Home')show(0);else if(e.key==='End')show(slides.length-1);
+  else if(e.key.toLowerCase()==='n')toggleNotes();else if(e.key.toLowerCase()==='f')fs();
+});
+document.addEventListener('click',e=>{const r=e.target.closest('.reveal');if(r)r.classList.toggle('shown')});
+
+// QUIZ
+const quiz=[
+ ["This box is ___ heavy to carry.","too"],
+ ["She is old ___ to go to school alone.","enough"],
+ ["The water isn't warm ___ to swim.","enough"],
+ ["I'm ___ tired to play football.","too"],
+ ["This T-shirt is ___ big for me.","too"],
+ ["Are you tall ___ to ride the roller coaster?","enough"],
+ ["It's ___ noisy here. I can't hear you!","too"],
+ ["My phone isn't fast ___ for this game.","enough"]
+];
+let score=0;const qd=document.getElementById('quiz');
+quiz.forEach((q,i)=>{
+  const d=document.createElement('div');d.className='q';
+  d.innerHTML='<span class="n">'+(i+1)+'</span><span class="s">'+q[0].replace('___','<span class="blank">&nbsp;</span>')+'</span>'+
+   '<button class="opt">too</button><button class="opt">enough</button>';
+  d.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    if(d.dataset.done)return;
+    if(b.textContent===q[1]){b.classList.add('right');d.querySelector('.blank').textContent=q[1];d.dataset.done=1;if(!d.dataset.miss)score++;document.getElementById('score').textContent='⭐ '+score+' / '+quiz.length;}
+    else{b.classList.add('wrong');d.dataset.miss=1;setTimeout(()=>b.classList.remove('wrong'),600);}
+  });
+  qd.appendChild(d);
+});
+
+// EXCUSE GAME
+const chores=[
+ ["I didn't do my homework because…",["…I was too tired.","…the questions were too difficult!","…my pencil wasn't long enough!"]],
+ ["I didn't tidy my room because…",["…my room is too big!","…I'm not strong enough to move my bed.","…I was too busy with my game."]],
+ ["I can't wash the dishes because…",["…the water is too hot.","…the sink is too high for me.","…I'm not tall enough to reach the sink."]],
+ ["I can't hang out the clothes because…",["…I'm not tall enough.","…it's too windy today!","…the washing basket is too heavy."]],
+ ["I didn't clean the pool because…",["…the pool is too big!","…the water was too cold.","…I'm not old enough to use the pool cleaner."]],
+ ["I can't walk the dog because…",["…it's too rainy outside.","…the dog is too fast for me!","…I'm not strong enough to hold him."]],
+ ["I didn't eat my vegetables because…",["…they were too cold.","…my plate was too full!","…I wasn't hungry enough."]],
+ ["I can't go to bed now because…",["…it's too early!","…I'm not sleepy enough.","…the film is too exciting!"]]
+];
+let curChore=null,ideaIdx=0;
+function spin(){
+  const box=document.getElementById('spinBox');let n=0;
+  const t=setInterval(()=>{curChore=chores[Math.floor(Math.random()*chores.length)];box.textContent=curChore[0];
+    if(++n>12){clearInterval(t);ideaIdx=0;document.getElementById('ideaBox').innerHTML='<p class="tr" style="font-size:22px">Your turn! Finish the sentence with <b class="too">too</b> or <b class="enough">enough</b> 🗣️</p>';}},80);
+}
+function showIdea(){
+  if(!curChore)return;
+  const ideas=curChore[1];
+  document.getElementById('ideaBox').innerHTML='<p style="font-size:28px">💡 '+ideas[ideaIdx%ideas.length]+'</p>';ideaIdx++;
+}
+
+const h=parseInt(location.hash.slice(1));show(isNaN(h)?0:h-1);
+</script>
+</body>
+</html>
